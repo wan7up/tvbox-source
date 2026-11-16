@@ -1,15 +1,11 @@
 {
   "mode": "curated",
   "site_count": 27,
-  "alive": 11,
+  "alive": 12,
   "dead": [
     {
       "key": "csp_TaoPian",
       "url": "https://taopianapi.com/api.php/provide/vod/?ac=videolist&pg=1"
-    },
-    {
-      "key": "csp_BaiDu",
-      "url": "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&pg=1"
     },
     {
       "key": "csp_HuYa",
