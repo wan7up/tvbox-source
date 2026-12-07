@@ -13,6 +13,10 @@
       "name": "「直」次元城"
     },
     {
+      "key": "czzy",
+      "name": "「直」厂长"
+    },
+    {
       "key": "dashixiong",
       "name": "「直」大师兄"
     },
@@ -39,6 +43,10 @@
     {
       "key": "gulu",
       "name": "「直」咕噜"
+    },
+    {
+      "key": "hanju",
+      "name": "「直」韩剧"
     },
     {
       "key": "hanxiaoquan",
@@ -77,12 +85,20 @@
       "name": "「直」直播"
     },
     {
+      "key": "mino",
+      "name": "「直」MiNO"
+    },
+    {
       "key": "tgfilebot",
       "name": "「直」TGFileBot"
     },
     {
       "key": "tgvideo",
       "name": "「直」TG视频"
+    },
+    {
+      "key": "xiaopingguo",
+      "name": "「直」苹果"
     },
     {
       "key": "xingya",
@@ -223,6 +239,6 @@
       "name": "「盘」小斑"
     }
   ],
-  "zhi_count": 22,
+  "zhi_count": 26,
   "pan_count": 33
 }
