@@ -9,13 +9,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: weekly-maintenance-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   douer-sync:
     name: Sync douer for MiraPlay
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Download latest douer
         run: |
@@ -85,19 +92,46 @@ jobs:
           git add miraplay/index.js miraplay/index.js.md5 miraplay/index.config.js.md5 miraplay/douer-sources.json
           # 如果有新源待处理，也提交
           git add miraplay/new-sources-pending.json 2>/dev/null || true
-          if git diff --staged --quiet; then
-            echo "douer 无更新"
-          else
-            git commit -m "chore(miraplay): weekly douer sync + hide-pan patch [skip ci]"
-            git push
+          if git diff --cached --quiet; then
+            echo "No douer updates to commit."
+            exit 0
           fi
+          git commit -m "chore(miraplay): weekly douer sync + hide-pan patch [skip ci]"
+          BRANCH="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:refs/heads/${BRANCH}"; then
+              echo "Pushed successfully on attempt ${attempt}."
+              exit 0
+            fi
+            if [ "${attempt}" -eq 3 ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::git push rejected (attempt ${attempt}/3), rebasing onto origin/${BRANCH}..."
+            sleep $((attempt * 2))
+            if ! git pull --rebase --autostash origin "${BRANCH}"; then
+              git rebase --abort 2>/dev/null || true
+              echo "::warning::Rebase failed on shallow clone, deepening history and retrying once..."
+              git fetch --deepen=20 origin "${BRANCH}" || true
+              if ! git pull --rebase --autostash origin "${BRANCH}"; then
+                git rebase --abort 2>/dev/null || true
+                echo "::error::git pull --rebase failed (likely merge conflict)"
+                exit 1
+              fi
+            fi
+          done
 
   tvbox-health:
     name: TVBox curated health check
     runs-on: ubuntu-latest
+    needs: douer-sync
+    if: ${{ !cancelled() }}
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -112,9 +146,31 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add output/status.json
-          if git diff --staged --quiet; then
-            echo "状态无变化"
-          else
-            git commit -m "chore(tvbox): weekly health check [skip ci]"
-            git push
+          if git diff --cached --quiet; then
+            echo "Status unchanged, skipping commit."
+            exit 0
           fi
+          git commit -m "chore(tvbox): weekly health check [skip ci]"
+          BRANCH="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:refs/heads/${BRANCH}"; then
+              echo "Pushed successfully on attempt ${attempt}."
+              exit 0
+            fi
+            if [ "${attempt}" -eq 3 ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::git push rejected (attempt ${attempt}/3), rebasing onto origin/${BRANCH}..."
+            sleep $((attempt * 2))
+            if ! git pull --rebase --autostash origin "${BRANCH}"; then
+              git rebase --abort 2>/dev/null || true
+              echo "::warning::Rebase failed on shallow clone, deepening history and retrying once..."
+              git fetch --deepen=20 origin "${BRANCH}" || true
+              if ! git pull --rebase --autostash origin "${BRANCH}"; then
+                git rebase --abort 2>/dev/null || true
+                echo "::error::git pull --rebase failed (likely merge conflict)"
+                exit 1
+              fi
+            fi
+          done
