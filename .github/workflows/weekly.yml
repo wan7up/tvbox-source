@@ -3,7 +3,7 @@ name: Weekly Source Maintenance
 on:
   schedule:
     # 每周一 03:00 UTC = 北京时间 11:00
-    - cron: '0 3 * * 1'
+    - cron: '23 3 * * 1'
   workflow_dispatch:
 
 permissions:
