@@ -26,9 +26,16 @@ jobs:
 
       - name: Download latest douer
         run: |
-          curl -sL -o miraplay/index.js \
-            "https://raw.githubusercontent.com/Darklessing/catvod/main/douer/index.js"
+          # 上游 Darklessing/catvod 已于 2026-12-20 删除 douer 目录，
+          # 改走豆儿官方镜像 catpaw.douer.me（公开共享凭据，见各接口整理文档）
+          curl -fL --retry 3 -u 'woleigedouer:woleigedouer' \
+            -o miraplay/index.js "https://catpaw.douer.me/index.js"
           ls -lh miraplay/index.js
+          size=$(stat -c%s miraplay/index.js)
+          if [ "$size" -lt 1000000 ]; then
+            echo "douer index.js 只有 $size 字节，上游可能又没了，停止同步"
+            exit 1
+          fi
 
       - name: Apply hide-pan patch
         run: |
